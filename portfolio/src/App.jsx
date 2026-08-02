@@ -214,19 +214,59 @@ function HeroVideoGallery() {
 }
 
 function Hero() {
+  const backgroundVideoRef = useRef(null)
+
+  useEffect(() => {
+    const video = backgroundVideoRef.current
+    if (!video) return undefined
+
+    const tryPlay = () => {
+      video.muted = true
+      video.defaultMuted = true
+      video.playsInline = true
+      video.play().catch(() => {})
+    }
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') tryPlay()
+    }
+
+    tryPlay()
+    video.addEventListener('loadeddata', tryPlay)
+    video.addEventListener('canplay', tryPlay)
+    window.addEventListener('pageshow', tryPlay)
+    document.addEventListener('visibilitychange', handleVisibility)
+    document.addEventListener('touchstart', tryPlay, { passive: true, once: true })
+    document.addEventListener('pointerdown', tryPlay, { passive: true, once: true })
+    document.addEventListener('WeixinJSBridgeReady', tryPlay)
+
+    return () => {
+      video.removeEventListener('loadeddata', tryPlay)
+      video.removeEventListener('canplay', tryPlay)
+      window.removeEventListener('pageshow', tryPlay)
+      document.removeEventListener('visibilitychange', handleVisibility)
+      document.removeEventListener('touchstart', tryPlay)
+      document.removeEventListener('pointerdown', tryPlay)
+      document.removeEventListener('WeixinJSBridgeReady', tryPlay)
+    }
+  }, [])
+
   return (
     <section id="hero" className="hero">
       <div className="opening-curtain" aria-hidden="true">
         <span>Motion Portfolio</span>
       </div>
       <video
+        ref={backgroundVideoRef}
         className="hero-bg"
         src="/works/hero/hero-bottom-video.mp4"
+        poster="/works/hero/hero-bottom-poster.webp"
         autoPlay
         muted
         loop
         playsInline
-        preload="metadata"
+        preload="auto"
+        webkit-playsinline="true"
+        x5-playsinline="true"
       />
       <div className="hero-overlay" />
       <div className="container hero-layout">

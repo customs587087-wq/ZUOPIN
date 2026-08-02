@@ -171,6 +171,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
+  background: #050607 url('/works/hero/hero-bottom-poster.webp') center / cover no-repeat;
   object-fit: cover;
   opacity: 0.78;
   z-index: 0;
@@ -4183,6 +4184,36 @@
   .social-media-note {
     grid-template-columns: 1fr;
     gap: 10px;
+  }
+
+  .about-hero-grid,
+  .about-info-panel,
+  .about-info-grid,
+  .about-stats-row,
+  .social-media-note {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .about-hero-grid,
+  .about-info-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about-info-panel h3,
+  .about-info-panel p,
+  .about-info-item,
+  .about-stats-row span,
+  .social-media-note > p {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .about-info-panel h3 {
+    font-size: clamp(29px, 8.5vw, 34px);
+    line-height: 1.18;
   }
 }
 

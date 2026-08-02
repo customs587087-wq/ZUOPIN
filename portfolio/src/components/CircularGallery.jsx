@@ -34,6 +34,25 @@ export default function CircularGallery({
     let frame = 0
     let previousTime = performance.now()
 
+    const playVideo = video => {
+      video.muted = true
+      video.defaultMuted = true
+      video.playsInline = true
+      video.play().catch(() => {})
+    }
+
+    const playVisibleVideos = () => {
+      if (!state.visible) return
+      const viewportRect = viewport.getBoundingClientRect()
+      track.querySelectorAll('video').forEach(video => {
+        const cardRect = video.parentElement.getBoundingClientRect()
+        const isNearViewport = cardRect.right > viewportRect.left - 24
+          && cardRect.left < viewportRect.right + 24
+        if (isNearViewport) playVideo(video)
+        else video.pause()
+      })
+    }
+
     const measure = () => {
       const cards = track.querySelectorAll('.circular-gallery-card')
       if (cards.length <= items.length) return
@@ -78,20 +97,44 @@ export default function CircularGallery({
     resizeObserver.observe(track)
     const visibilityObserver = new IntersectionObserver(([entry]) => {
       state.visible = entry.isIntersecting
-      track.querySelectorAll('video').forEach(video => {
-        if (entry.isIntersecting) video.play().catch(() => {})
-        else video.pause()
-      })
+      if (entry.isIntersecting) playVisibleVideos()
+      else track.querySelectorAll('video').forEach(video => video.pause())
     }, { threshold: 0.05 })
     visibilityObserver.observe(viewport)
 
+    const cardObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        const video = entry.target.querySelector('video')
+        if (!video) return
+        if (entry.isIntersecting && state.visible) playVideo(video)
+        else video.pause()
+      })
+    }, { root: viewport, rootMargin: '0px 24px', threshold: 0.12 })
+    track.querySelectorAll('.circular-gallery-card').forEach(card => cardObserver.observe(card))
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') playVisibleVideos()
+    }
+    document.addEventListener('visibilitychange', handleVisibility)
+    document.addEventListener('touchstart', playVisibleVideos, { passive: true, once: true })
+    document.addEventListener('pointerdown', playVisibleVideos, { passive: true, once: true })
+    document.addEventListener('WeixinJSBridgeReady', playVisibleVideos)
+    window.addEventListener('pageshow', playVisibleVideos)
+
     measure()
+    playVisibleVideos()
     frame = window.requestAnimationFrame(animate)
 
     return () => {
       window.cancelAnimationFrame(frame)
       resizeObserver.disconnect()
       visibilityObserver.disconnect()
+      cardObserver.disconnect()
+      document.removeEventListener('visibilitychange', handleVisibility)
+      document.removeEventListener('touchstart', playVisibleVideos)
+      document.removeEventListener('pointerdown', playVisibleVideos)
+      document.removeEventListener('WeixinJSBridgeReady', playVisibleVideos)
+      window.removeEventListener('pageshow', playVisibleVideos)
     }
   }, [autoScroll, items])
 
@@ -172,14 +215,15 @@ export default function CircularGallery({
               loop
               autoPlay
               playsInline
-              preload="metadata"
+              preload="auto"
+              webkit-playsinline="true"
+              x5-playsinline="true"
               draggable="false"
               onLoadedMetadata={event => {
                 if (event.currentTarget.duration > 0.6) event.currentTarget.currentTime = 0.35
               }}
-              onTimeUpdate={event => {
-                if (event.currentTarget.currentTime > 0.55) event.currentTarget.dataset.ready = 'true'
-              }}
+              onLoadedData={event => event.currentTarget.play().catch(() => {})}
+              onPlaying={event => { event.currentTarget.dataset.ready = 'true' }}
               onCanPlay={event => event.currentTarget.play().catch(() => {})}
             />
           </button>
