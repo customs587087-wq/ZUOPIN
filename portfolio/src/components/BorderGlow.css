@@ -1,0 +1,77 @@
+.border-glow-card {
+  --edge-proximity: 0;
+  --cursor-angle: 45deg;
+  --edge-sensitivity: 30;
+  --color-sensitivity: calc(var(--edge-sensitivity) + 20);
+  --border-radius: 18px;
+  --glow-padding: 34px;
+  --cone-spread: 24;
+
+  position: relative;
+  display: grid;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: var(--border-radius);
+  background: var(--card-bg, rgb(22 22 22 / 96%));
+  box-shadow: var(--glass-shadow);
+  isolation: isolate;
+  overflow: visible;
+  transform: translate3d(0, 0, 0.01px);
+}
+
+.border-glow-card > .edge-light {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  transition: opacity 0.25s ease-out;
+}
+
+.border-glow-card:not(:hover):not(.sweep-active) > .edge-light {
+  opacity: 0;
+  transition: opacity 0.75s ease-in-out;
+}
+
+.border-glow-card::before {
+  display: none;
+}
+
+.border-glow-card > .edge-light {
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  mix-blend-mode: plus-lighter;
+  opacity: 0;
+}
+
+.border-glow-card:hover > .edge-light,
+.border-glow-card.sweep-active > .edge-light {
+  opacity: 1;
+}
+
+.border-glow-card > .edge-light::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px var(--glow-color-60),
+    inset 0 0 10px 0 var(--glow-color-20),
+    0 0 10px 0 var(--glow-color-40),
+    0 0 22px 1px var(--glow-color-20);
+}
+
+.border-glow-inner {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  min-height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .border-glow-card > .edge-light {
+    transition: none;
+  }
+}

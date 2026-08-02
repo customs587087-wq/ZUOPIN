@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.wrangler/
+.openai/
+*.log
+tmp-*.png
+.sites-upload.tar.gz
