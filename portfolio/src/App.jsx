@@ -31,7 +31,18 @@ const heroPreviewItems = heroPreviewVideos.map((url, index) => ({
   image: url.replace(/\.mp4$/i, '.webp'),
   text: heroPreviewLabels[index],
   url,
-}))
+})).concat([
+  {
+    image: '/extra-poster-1.jpg',
+    text: 'Featured Motion 07',
+    url: '/works/hello/二维礼物特效/01：188888钻-千金岁月.mp4',
+  },
+  {
+    image: '/extra-poster-2.jpg',
+    text: 'Featured Motion 08',
+    url: '/works/hello/二维礼物特效/02：33W钻-穹古神辉20250509.mp4',
+  },
+])
 
 const stats = [
   ['6+', 'Years Experience'],
