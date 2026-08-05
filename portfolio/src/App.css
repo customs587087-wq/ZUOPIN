@@ -4031,7 +4031,14 @@
   border: 0;
   border-radius: 0;
   box-shadow: none;
-  background: #f7f7f5;
+  background: linear-gradient(
+    180deg,
+    #ececec 0%,
+    #eeeeec 25%,
+    #f0f0ee 50%,
+    #f3f4f1 75%,
+    #eeecec 100%
+  );
 }
 
 .aigc-page:has(.spike-case-hero) .spike-hero-image img {
