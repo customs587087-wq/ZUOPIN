@@ -1,4 +1,4 @@
-import { Children, cloneElement, useEffect, useMemo, useState } from 'react'
+import { Children, cloneElement, useEffect, useMemo, useRef, useState } from 'react'
 import workAssets from '../data/workAssets.json'
 
 const videoTemplateItems = [
@@ -189,6 +189,75 @@ function findByKeyword(items, keyword) {
   return items.find((item) => itemText(item).includes(keyword))
 }
 
+function LightboxVideo({ item }) {
+  const videoRef = useRef(null)
+  const audioRef = useRef(null)
+  const hasSpikeSoundtrack = itemText(item).includes('/ip角色SPIKE/MV.mp4')
+
+  useEffect(() => {
+    if (!hasSpikeSoundtrack) return undefined
+
+    const video = videoRef.current
+    const audio = audioRef.current
+    if (!video || !audio) return undefined
+
+    const syncAudio = () => {
+      if (Math.abs(audio.currentTime - video.currentTime) > 0.18) {
+        audio.currentTime = video.currentTime
+      }
+    }
+    const playAudio = () => {
+      syncAudio()
+      audio.playbackRate = video.playbackRate
+      audio.volume = video.volume
+      audio.muted = video.muted
+      audio.play().catch(() => {})
+    }
+    const pauseAudio = () => audio.pause()
+    const syncPlaybackRate = () => { audio.playbackRate = video.playbackRate }
+    const syncVolume = () => {
+      audio.volume = video.volume
+      audio.muted = video.muted
+    }
+
+    video.addEventListener('play', playAudio)
+    video.addEventListener('pause', pauseAudio)
+    video.addEventListener('seeking', syncAudio)
+    video.addEventListener('seeked', syncAudio)
+    video.addEventListener('timeupdate', syncAudio)
+    video.addEventListener('ratechange', syncPlaybackRate)
+    video.addEventListener('volumechange', syncVolume)
+    video.addEventListener('ended', pauseAudio)
+
+    if (!video.paused) playAudio()
+
+    return () => {
+      audio.pause()
+      video.removeEventListener('play', playAudio)
+      video.removeEventListener('pause', pauseAudio)
+      video.removeEventListener('seeking', syncAudio)
+      video.removeEventListener('seeked', syncAudio)
+      video.removeEventListener('timeupdate', syncAudio)
+      video.removeEventListener('ratechange', syncPlaybackRate)
+      video.removeEventListener('volumechange', syncVolume)
+      video.removeEventListener('ended', pauseAudio)
+    }
+  }, [hasSpikeSoundtrack])
+
+  return (
+    <>
+      <video ref={videoRef} src={item.url} autoPlay controls playsInline />
+      {hasSpikeSoundtrack && (
+        <audio
+          ref={audioRef}
+          src="/works/aigc/ip角色SPIKE/hyperpop001.mp3"
+          preload="auto"
+        />
+      )}
+    </>
+  )
+}
+
 function Lightbox({ item, onClose }) {
   useEffect(() => {
     if (!item) return undefined
@@ -222,7 +291,7 @@ function Lightbox({ item, onClose }) {
       <div className="media-lightbox-inner" onClick={(event) => event.stopPropagation()}>
         <button className="lightbox-back" type="button" onClick={onClose}>返回</button>
         {isVideo(item) ? (
-          <video src={item.url} autoPlay controls playsInline />
+          <LightboxVideo item={item} />
         ) : (
           <img src={item.url} alt={title} />
         )}
@@ -372,18 +441,6 @@ function SpikeProjectSections({ items, onOpen }) {
       <section id="spike-brand" className="detail-section kael-brief-section">
         <div className="container spike-case-hero">
           <div className="kael-hero-copy">
-            <div className="spike-brand-lockup">
-              {logoType && (
-                <button className="spike-wordmark" type="button" onClick={() => onOpen(logoType)}>
-                  <img src={logoType.url} alt="SPIKE 文字 LOGO" />
-                </button>
-              )}
-              {logoMark && (
-                <button className="spike-mark-chip" type="button" onClick={() => onOpen(logoMark)}>
-                  <img src={logoMark.url} alt="SPIKE 图形 LOGO" />
-                </button>
-              )}
-            </div>
             <p className="eyebrow">Original IP Character</p>
             <h2>让“尖刺”成为角色的第一记忆。</h2>
             <p>
@@ -402,7 +459,11 @@ function SpikeProjectSections({ items, onOpen }) {
             </div>
           </div>
           <div className="spike-hero-board">
-            <span className="spike-hero-index" aria-hidden="true">SPIKE</span>
+            {logoType && (
+              <button className="spike-hero-wordmark" type="button" onClick={() => onOpen(logoType)}>
+                <img src={logoType.url} alt="SPIKE 文字 LOGO" />
+              </button>
+            )}
             {heroItem && (
               <button className="spike-hero-image" type="button" onClick={() => onOpen(heroItem)}>
                 <img src={heroItem.url} alt="SPIKE 项目主视觉" />

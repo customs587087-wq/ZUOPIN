@@ -4031,7 +4031,7 @@
   border: 0;
   border-radius: 0;
   box-shadow: none;
-  background: #f4f4ef;
+  background: #f7f7f5;
 }
 
 .aigc-page:has(.spike-case-hero) .spike-hero-image img {
@@ -4047,6 +4047,25 @@
   bottom: 24px;
   width: 62px;
   opacity: 0.82;
+  filter: brightness(0);
+}
+
+.aigc-page:has(.spike-case-hero) .spike-hero-wordmark {
+  position: absolute;
+  z-index: 4;
+  top: 28px;
+  left: 28px;
+  width: clamp(138px, 22%, 210px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.aigc-page:has(.spike-case-hero) .spike-hero-wordmark img {
+  display: block;
+  width: 100%;
+  height: auto;
   filter: brightness(0);
 }
 
@@ -4497,10 +4516,13 @@
   position: relative;
   z-index: 1;
   margin: -142px 0 0;
+  max-width: min(1400px, 92vw);
   color: #fff;
-  font-size: clamp(24px, 2.6vw, 42px);
+  font-size: clamp(54px, 6vw, 88px);
   font-weight: 800;
-  letter-spacing: 0.18em;
+  line-height: 0.98;
+  letter-spacing: 0;
+  text-align: center;
   text-transform: uppercase;
 }
 
@@ -4582,7 +4604,8 @@
 
   .thank-you-section p {
     margin-top: -82px;
-    font-size: clamp(15px, 4vw, 18px);
-    letter-spacing: 0.12em;
+    max-width: 92vw;
+    font-size: clamp(30px, 9vw, 40px);
+    line-height: 1.02;
   }
 }
