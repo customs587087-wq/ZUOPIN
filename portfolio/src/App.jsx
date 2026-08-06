@@ -202,14 +202,52 @@ function Navbar() {
 }
 
 function HeroVideoGallery() {
+  const [selectedVideo, setSelectedVideo] = useState(null)
+
+  useEffect(() => {
+    if (!selectedVideo) return undefined
+
+    const previousOverflow = document.body.style.overflow
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setSelectedVideo(null)
+    }
+
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [selectedVideo])
+
   return (
-    <div className="hero-preview-gallery">
-      <CircularGallery
-        items={heroPreviewItems}
-        autoScroll={0.82}
-        onItemClick={(item) => window.open(item.url, '_blank', 'noopener,noreferrer')}
-      />
-    </div>
+    <>
+      <div className="hero-preview-gallery">
+        <CircularGallery
+          items={heroPreviewItems}
+          autoScroll={0.82}
+          onItemClick={setSelectedVideo}
+        />
+      </div>
+
+      {selectedVideo && (
+        <div className="media-lightbox" onClick={() => setSelectedVideo(null)}>
+          <div className="media-lightbox-inner" onClick={(event) => event.stopPropagation()}>
+            <button className="lightbox-back" type="button" onClick={() => setSelectedVideo(null)}>返回</button>
+            <video
+              key={selectedVideo.url}
+              src={selectedVideo.url}
+              poster={selectedVideo.image}
+              autoPlay
+              controls
+              loop
+              playsInline
+            />
+          </div>
+        </div>
+      )}
+    </>
   )
 }
 
