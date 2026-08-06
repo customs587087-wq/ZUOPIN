@@ -222,7 +222,7 @@ function Lightbox({ item, onClose }) {
       <div className="media-lightbox-inner" onClick={(event) => event.stopPropagation()}>
         <button className="lightbox-back" type="button" onClick={onClose}>返回</button>
         {isVideo(item) ? (
-          <video src={item.url} autoPlay controls playsInline />
+          <video src={item.url} autoPlay controls loop playsInline />
         ) : (
           <img src={item.url} alt={title} />
         )}

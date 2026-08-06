@@ -997,6 +997,20 @@
       "ext": ".mp4",
       "url": "/works/hello/%E5%BA%A7%E9%A9%BE/%E9%81%A8%E6%B8%B8%E5%A5%87%E8%BF%B9.mp4",
       "poster": "/works/posters/7686f8bd7f1cf18100e6e3ac4f008164.webp"
+    },
+    {
+      "category": "座驾",
+      "name": "Hello Yo10月活动进场座驾-机甲战士",
+      "filename": "Hello Yo10月活动进场座驾-机甲战士.mp4",
+      "ext": ".mp4",
+      "url": "/works/hello/%E5%BA%A7%E9%A9%BE/Hello%20Yo10%E6%9C%88%E6%B4%BB%E5%8A%A8%E8%BF%9B%E5%9C%BA%E5%BA%A7%E9%A9%BE-%E6%9C%BA%E7%94%B2%E6%88%98%E5%A3%AB.mp4"
+    },
+    {
+      "category": "座驾",
+      "name": "Yo年度家族榜-半屏座驾-高级海盗船-",
+      "filename": "Yo年度家族榜-半屏座驾-高级海盗船-.mp4",
+      "ext": ".mp4",
+      "url": "/works/hello/%E5%BA%A7%E9%A9%BE/Yo%E5%B9%B4%E5%BA%A6%E5%AE%B6%E6%97%8F%E6%A6%9C-%E5%8D%8A%E5%B1%8F%E5%BA%A7%E9%A9%BE-%E9%AB%98%E7%BA%A7%E6%B5%B7%E7%9B%97%E8%88%B9-.mp4"
     }
   ],
   "aigc": [
